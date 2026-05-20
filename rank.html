@@ -258,6 +258,14 @@
       animation: noticePulse 2.4s ease-in-out infinite;
     }
 
+    .schedule-note {
+      width: min(100%, 560px);
+      margin-top: 10px;
+      color: rgba(243,240,232,.84);
+      line-height: 1.8;
+      letter-spacing: .06em;
+    }
+
     @keyframes noticePulse {
       0%, 100% { filter: brightness(1); transform: translateY(0); }
       50% { filter: brightness(1.18); transform: translateY(-1px); }
@@ -646,8 +654,9 @@
       <div class="section-title">
         <div>
           <h2>问剑长生第三十七界域诸天战力排行榜</h2>
-          <p class="muted"><span class="credit">本网址制作人仙酿初开位面：奶桃味</span>后台上传 Excel 后更新。<span id="updatedAt"></span><span class="update-note"> 每月诸天大会开始时更新。</span></p>
-          <div class="month-notice">本网址只适用于5月份诸天大会，且只取每个位面前20名</div>
+          <p class="muted"><span class="credit">本网址制作人仙酿初开位面：奶桃味</span>后台上传 Excel 后更新。<span id="updatedAt"></span></p>
+          <div class="month-notice">因数据有限，每个位面只取前20名</div>
+          <p class="schedule-note">每次诸天大会开始时都会更新一次，平时周三更新一次。</p>
         </div>
       </div>
 
