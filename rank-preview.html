@@ -228,47 +228,51 @@
       line-height: 1.8;
     }
 
-    .credit {
-      display: inline-block;
-      margin-right: 10px;
-      padding: 4px 9px;
-      color: #fff7db;
-      border: 1px solid rgba(169,31,36,.72);
-      background: rgba(169,31,36,.58);
-      box-shadow: 0 0 18px rgba(169,31,36,.28);
-    }
-
-    .update-note {
-      color: rgba(243,240,232,.86);
-    }
-
-    .month-notice {
-      display: block;
+    .notice-panel {
       width: min(100%, 560px);
       margin-top: 12px;
-      padding: 10px 14px;
-      color: #fff7db;
-      border: 1px solid rgba(169,31,36,.86);
-      background: linear-gradient(90deg, rgba(169,31,36,.82), rgba(70,11,12,.62));
-      box-shadow: 0 0 24px rgba(169,31,36,.38), inset 0 0 18px rgba(255,255,255,.06);
-      letter-spacing: .12em;
-      font-size: clamp(14px, 2.5vw, 18px);
-      font-weight: 800;
-      text-align: center;
-      animation: noticePulse 2.4s ease-in-out infinite;
+      border: 1px solid rgba(169,31,36,.82);
+      background: linear-gradient(90deg, rgba(169,31,36,.72), rgba(22,18,18,.58));
+      box-shadow: 0 0 24px rgba(169,31,36,.34), inset 0 0 18px rgba(255,255,255,.06);
     }
 
-    .schedule-note {
-      width: min(100%, 560px);
-      margin-top: 10px;
-      color: rgba(243,240,232,.84);
+    .notice-line {
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 10px 14px;
+      color: #fff7db;
+      letter-spacing: .12em;
+      font-size: clamp(13px, 2.15vw, 16px);
+      font-weight: 800;
+      line-height: 1.7;
+      border-bottom: 1px solid rgba(255,247,219,.13);
+    }
+
+    .notice-line:last-child {
+      border-bottom: 0;
+    }
+
+    .notice-line b {
+      color: #fff;
+      text-shadow: 0 0 12px rgba(255,255,255,.32);
+    }
+
+    .notice-sub {
+      display: block;
+      margin-top: 6px;
+      color: rgba(243,240,232,.64);
+      letter-spacing: 0;
+      font-family: "Noto Serif SC", "Songti SC", SimSun, serif;
+      font-size: 14px;
+      font-weight: 400;
       line-height: 1.8;
-      letter-spacing: .06em;
     }
 
     @keyframes noticePulse {
-      0%, 100% { filter: brightness(1); transform: translateY(0); }
-      50% { filter: brightness(1.18); transform: translateY(-1px); }
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.14); }
     }
 
     .filters {
@@ -654,9 +658,12 @@
       <div class="section-title">
         <div>
           <h2>问剑长生第三十七界域诸天战力排行榜</h2>
-          <p class="muted"><span class="credit">本网址制作人仙酿初开位面：奶桃味</span>后台上传 Excel 后更新。<span id="updatedAt"></span></p>
-          <div class="month-notice">因数据有限，每个位面只取前20名</div>
-          <p class="schedule-note">每次诸天大会开始时都会更新一次，平时周三更新一次。</p>
+          <div class="notice-panel">
+            <div class="notice-line"><b>1.</b><span>本网址制作人仙酿初开位面：奶桃味</span></div>
+            <div class="notice-line"><b>2.</b><span>因数据有限，每个位面只取前20名</span></div>
+            <div class="notice-line"><b>3.</b><span>每次诸天大会开始时都会更新一次，平时周三更新一次。</span></div>
+          </div>
+          <p class="notice-sub">后台上传 Excel 后更新。<span id="updatedAt"></span></p>
         </div>
       </div>
 
