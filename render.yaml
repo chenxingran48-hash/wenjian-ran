@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: wenjian-rank
+    env: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: DATA_DIR
+        value: /var/data
+    disk:
+      name: wenjian-data
+      mountPath: /var/data
+      sizeGB: 1

@@ -1,0 +1,1062 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>问剑战力榜 · 化凡雪夜</title>
+  <style>
+    :root {
+      --ink: #080909;
+      --paper: #f3f0e8;
+      --ash: #9c9c96;
+      --line: rgba(255,255,255,.16);
+      --mist: rgba(255,255,255,.72);
+      --blood: #a91f24;
+      --blue: #7da7b8;
+      --mx: 0px;
+      --my: 0px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--paper);
+      font-family: "Noto Serif SC", "Songti SC", SimSun, serif;
+      background: var(--ink);
+      overflow-x: hidden;
+    }
+
+    .ink-bg {
+      position: fixed;
+      inset: -4vh -4vw;
+      z-index: -4;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(0,0,0,.34), rgba(0,0,0,.08) 48%, rgba(0,0,0,.42)),
+        linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.34)),
+        url("assets/taishan-ink-bg-fast.jpg") center 18% / cover no-repeat;
+      filter: contrast(1.08) brightness(.88) saturate(1.08);
+      transform: translate3d(calc(var(--mx) * -0.014), calc(var(--my) * -0.014), 0) scale(1.035);
+      transition: transform .18s ease-out;
+    }
+
+    .ink-bg::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at calc(50% + var(--mx) * .05) calc(42% + var(--my) * .05), rgba(255,255,255,.12), transparent 18%),
+        radial-gradient(ellipse at 18% 72%, rgba(255,255,255,.1), transparent 25%),
+        radial-gradient(ellipse at 82% 18%, rgba(8,9,9,.34), transparent 35%);
+      mix-blend-mode: screen;
+      opacity: .38;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      background:
+        radial-gradient(circle at 18% 8%, rgba(255,255,255,.07), transparent 26%),
+        radial-gradient(circle at 78% 28%, rgba(125,167,184,.12), transparent 34%),
+        radial-gradient(circle at 50% 80%, rgba(255,255,255,.05), transparent 36%),
+        linear-gradient(120deg, rgba(4,5,5,.58) 0%, rgba(21,23,22,.38) 48%, rgba(5,6,6,.66) 100%);
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        linear-gradient(105deg, transparent 0 22%, rgba(255,255,255,.035) 28%, transparent 36%),
+        radial-gradient(ellipse at 12% 72%, rgba(255,255,255,.08), transparent 24%),
+        radial-gradient(ellipse at 86% 60%, rgba(0,0,0,.42), transparent 36%);
+      filter: blur(.2px);
+      opacity: .95;
+      pointer-events: none;
+    }
+
+    canvas#mist {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      align-items: center;
+      padding: 48px clamp(18px, 6vw, 88px);
+      position: relative;
+      isolation: isolate;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      left: 7vw;
+      bottom: 8vh;
+      width: min(560px, 78vw);
+      height: 36vh;
+      z-index: -1;
+      background:
+        linear-gradient(170deg, transparent 24%, rgba(255,255,255,.14) 25% 29%, transparent 30%),
+        linear-gradient(12deg, transparent 46%, rgba(255,255,255,.1) 47% 52%, transparent 53%);
+      clip-path: polygon(0 72%, 22% 46%, 38% 62%, 58% 22%, 76% 58%, 100% 30%, 100% 100%, 0 100%);
+      opacity: .58;
+      transform: translate3d(calc(var(--mx) * .008), calc(var(--my) * .006), 0);
+      transition: transform .18s ease-out;
+    }
+
+    .hero-inner {
+      width: min(980px, 100%);
+    }
+
+    .seal {
+      display: inline-grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      margin-bottom: 26px;
+      border: 1px solid rgba(169,31,36,.72);
+      color: #f1d8d8;
+      background: rgba(169,31,36,.72);
+      font-size: 18px;
+      line-height: 1;
+      writing-mode: vertical-rl;
+    }
+
+    .eyebrow {
+      margin: 0 0 18px;
+      color: var(--ash);
+      letter-spacing: .28em;
+      font-size: 13px;
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 880px;
+      color: var(--paper);
+      font-size: clamp(44px, 10vw, 112px);
+      font-weight: 500;
+      line-height: .98;
+      letter-spacing: .08em;
+      text-shadow: 0 18px 46px rgba(0,0,0,.46);
+    }
+
+    .quote {
+      max-width: 760px;
+      margin: 34px 0 0;
+      padding-left: 22px;
+      border-left: 2px solid var(--blood);
+      color: rgba(243,240,232,.86);
+      font-size: clamp(18px, 2.4vw, 28px);
+      line-height: 1.9;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 34px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 10px 18px;
+      border: 1px solid rgba(255,255,255,.28);
+      border-radius: 2px;
+      color: var(--paper);
+      text-decoration: none;
+      background: rgba(255,255,255,.06);
+      backdrop-filter: blur(8px);
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255,255,255,.46);
+      background: rgba(255,255,255,.11);
+    }
+
+    .btn.primary {
+      border-color: rgba(169,31,36,.64);
+      background: rgba(169,31,36,.76);
+    }
+
+    .scroll-mark {
+      position: absolute;
+      right: clamp(18px, 6vw, 88px);
+      bottom: 34px;
+      color: var(--ash);
+      writing-mode: vertical-rl;
+      letter-spacing: .28em;
+      font-size: 12px;
+    }
+
+    .wrap {
+      width: min(1180px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 72px 0;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: end;
+      margin-bottom: 24px;
+    }
+
+    h2 {
+      margin: 0;
+      color: var(--paper);
+      font-size: clamp(30px, 5vw, 56px);
+      font-weight: 500;
+      letter-spacing: .12em;
+    }
+
+    .muted {
+      color: var(--ash);
+      line-height: 1.8;
+    }
+
+    .credit {
+      display: inline-block;
+      margin-right: 10px;
+      padding: 4px 9px;
+      color: #fff7db;
+      border: 1px solid rgba(169,31,36,.72);
+      background: rgba(169,31,36,.58);
+      box-shadow: 0 0 18px rgba(169,31,36,.28);
+    }
+
+    .update-note {
+      color: rgba(243,240,232,.86);
+    }
+
+    .month-notice {
+      display: block;
+      width: min(100%, 560px);
+      margin-top: 12px;
+      padding: 10px 14px;
+      color: #fff7db;
+      border: 1px solid rgba(169,31,36,.86);
+      background: linear-gradient(90deg, rgba(169,31,36,.82), rgba(70,11,12,.62));
+      box-shadow: 0 0 24px rgba(169,31,36,.38), inset 0 0 18px rgba(255,255,255,.06);
+      letter-spacing: .12em;
+      font-size: clamp(14px, 2.5vw, 18px);
+      font-weight: 800;
+      text-align: center;
+      animation: noticePulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes noticePulse {
+      0%, 100% { filter: brightness(1); transform: translateY(0); }
+      50% { filter: brightness(1.18); transform: translateY(-1px); }
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .rank-tools {
+      display: grid;
+      grid-template-columns: minmax(220px, 420px) 1fr;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .search-box {
+      display: flex;
+      min-height: 44px;
+      border: 1px solid rgba(255,255,255,.18);
+      background: rgba(8,9,9,.42);
+      backdrop-filter: blur(10px);
+    }
+
+    .search-box input {
+      min-width: 0;
+      flex: 1;
+      border: 0;
+      outline: 0;
+      padding: 0 14px;
+      color: var(--paper);
+      background: transparent;
+      font: inherit;
+    }
+
+    .search-box input::placeholder { color: rgba(243,240,232,.48); }
+
+    .search-box button {
+      border-width: 0 0 0 1px;
+      min-height: auto;
+      border-radius: 0;
+      background: rgba(169,31,36,.22);
+    }
+
+    .rank-note {
+      color: rgba(243,240,232,.58);
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    button {
+      min-height: 40px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 2px;
+      padding: 8px 14px;
+      color: var(--paper);
+      background: rgba(255,255,255,.045);
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255,255,255,.36);
+      background: rgba(255,255,255,.08);
+    }
+
+    button.active {
+      border-color: rgba(125,167,184,.72);
+      color: #ecfbff;
+      background: rgba(125,167,184,.2);
+      box-shadow: inset 0 -1px 0 rgba(255,255,255,.25);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat, .panel, .realm-card, .rank-table {
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(140deg, rgba(255,255,255,.07), rgba(255,255,255,.025)),
+        rgba(8,9,9,.58);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 28px 80px rgba(0,0,0,.28);
+    }
+
+    .stat {
+      padding: 18px;
+      min-height: 100px;
+    }
+
+    .stat b {
+      display: block;
+      color: var(--paper);
+      font-size: clamp(26px, 4vw, 44px);
+      font-weight: 500;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 8px;
+      color: var(--ash);
+      letter-spacing: .14em;
+      font-size: 12px;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: .86fr 1.06fr .82fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .podium {
+      display: grid;
+      gap: 12px;
+      padding: 16px;
+    }
+
+    .podium-item {
+      display: grid;
+      grid-template-columns: 54px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 16px;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+      transition: background .18s ease, transform .18s ease;
+      cursor: pointer;
+    }
+
+    .podium-item:hover {
+      background:
+        radial-gradient(ellipse at 16% 50%, rgba(255,255,255,.14), transparent 38%),
+        rgba(255,255,255,.045);
+      transform: translateX(4px);
+    }
+
+    .podium-item.selected,
+    .bar-row.selected,
+    tbody tr.selected {
+      background:
+        radial-gradient(ellipse at 18% 50%, rgba(169,31,36,.24), transparent 36%),
+        rgba(255,255,255,.075);
+      outline: 1px solid rgba(169,31,36,.42);
+      outline-offset: -1px;
+    }
+
+    .podium-item:last-child { border-bottom: 0; }
+    .mark {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,.24);
+      color: var(--paper);
+      background: rgba(255,255,255,.06);
+      font-size: 22px;
+    }
+    .podium-item:first-child .mark {
+      border-color: rgba(169,31,36,.72);
+      color: #fff;
+      background: rgba(169,31,36,.72);
+    }
+    .player-name {
+      font-size: 22px;
+      color: var(--paper);
+      overflow-wrap: anywhere;
+    }
+    .realm { color: var(--ash); font-size: 13px; margin-top: 5px; }
+    .power { color: #f3f0e8; font-size: 20px; white-space: nowrap; }
+
+    .bars {
+      padding: 18px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 100px 1fr 92px;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      font-size: 14px;
+      transition: background .18s ease, padding-left .18s ease;
+      cursor: pointer;
+    }
+
+    .bar-row:hover {
+      padding-left: 8px;
+      background: linear-gradient(90deg, rgba(255,255,255,.08), transparent);
+    }
+
+    .bar-row:hover .fill {
+      filter: brightness(1.28);
+    }
+
+    .bar-row:last-child { border-bottom: 0; }
+    .track {
+      height: 8px;
+      background: rgba(255,255,255,.09);
+      overflow: hidden;
+    }
+    .fill {
+      height: 100%;
+      background: linear-gradient(90deg, rgba(255,255,255,.88), rgba(125,167,184,.9), rgba(169,31,36,.8));
+    }
+
+    .rank-table {
+      overflow: hidden;
+      margin-top: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+      text-align: left;
+    }
+
+    th {
+      color: rgba(243,240,232,.72);
+      font-size: 13px;
+      letter-spacing: .18em;
+      font-weight: 400;
+      background: rgba(255,255,255,.045);
+    }
+
+    tbody tr {
+      transition: background .18s ease, color .18s ease;
+      cursor: pointer;
+    }
+
+    tbody tr:hover {
+      background:
+        radial-gradient(ellipse at 22% 50%, rgba(255,255,255,.16), transparent 34%),
+        rgba(255,255,255,.055);
+    }
+    .num, .table-power { color: var(--paper); white-space: nowrap; }
+    .num { color: var(--blue); }
+
+    .detail-panel {
+      min-height: 100%;
+      padding: 18px;
+    }
+
+    .detail-panel h3 {
+      margin: 0 0 16px;
+      color: var(--paper);
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: .12em;
+    }
+
+    .detail-name {
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255,255,255,.12);
+    }
+
+    .detail-name strong {
+      display: block;
+      color: #fff7db;
+      font-size: 28px;
+      font-weight: 500;
+      overflow-wrap: anywhere;
+    }
+
+    .detail-name span {
+      display: block;
+      margin-top: 8px;
+      color: var(--ash);
+      font-size: 13px;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 13px 0;
+      border-bottom: 1px solid rgba(255,255,255,.09);
+      color: rgba(243,240,232,.7);
+    }
+
+    .detail-row b {
+      color: var(--paper);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .realm-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .realm-card {
+      min-height: 220px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .realm-card::after {
+      content: "";
+      position: absolute;
+      inset: auto -20% -35% 22%;
+      height: 140px;
+      background: radial-gradient(ellipse, rgba(255,255,255,.13), transparent 70%);
+      transform: rotate(-9deg);
+    }
+
+    .realm-card h3 {
+      margin: 0 0 16px;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: .12em;
+    }
+
+    .realm-card p {
+      margin: 0;
+      color: rgba(243,240,232,.68);
+      line-height: 2;
+    }
+
+    footer {
+      padding: 34px 18px 48px;
+      text-align: center;
+      color: rgba(243,240,232,.46);
+      border-top: 1px solid rgba(255,255,255,.08);
+    }
+
+    @media (max-width: 860px) {
+      .hero { padding: 36px 20px; }
+      .scroll-mark { display: none; }
+      .section-title, .feature-grid { display: block; }
+      .rank-tools { grid-template-columns: 1fr; }
+      .stats, .realm-grid { grid-template-columns: 1fr; }
+      .panel { margin-top: 16px; }
+      .bar-row { grid-template-columns: 86px 1fr; }
+      .bar-row .power { grid-column: 2; }
+      th:nth-child(3), td:nth-child(3) { display: none; }
+      th, td { padding: 12px 10px; }
+      .podium-item {
+        grid-template-columns: 42px 1fr;
+      }
+      .podium-item .power {
+        grid-column: 2;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ink-bg" aria-hidden="true"></div>
+  <canvas id="mist"></canvas>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="seal">凡</div>
+      <p class="eyebrow">大雪化凡 · 生死轮回 · 问剑战力</p>
+      <h1>一场雪，落尽人间</h1>
+      <p class="quote">“我之一生，不问天，不问地，只问本心。若天要亡我，我便逆了这天。”</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#rank">观战力榜</a>
+        <a class="btn" href="#meaning">入化凡境</a>
+      </div>
+    </div>
+    <div class="scroll-mark">向下见榜</div>
+  </section>
+
+  <main>
+    <section class="wrap" id="rank">
+      <div class="section-title">
+        <div>
+          <h2>问剑长生第三十七界域诸天战力排行榜</h2>
+          <p class="muted"><span class="credit">本网址制作人仙酿初开位面：奶桃味</span>后台上传 Excel 后更新。<span id="updatedAt"></span><span class="update-note"> 每月诸天大会开始时更新。</span></p>
+          <div class="month-notice">本网址只适用于5月份诸天大会，且只取每个位面前20名</div>
+        </div>
+      </div>
+
+      <div class="filters" id="filters"></div>
+
+      <div class="rank-tools">
+        <label class="search-box">
+          <input id="searchInput" type="search" placeholder="搜昵称或位面">
+          <button id="clearSearch" type="button">清空</button>
+        </label>
+        <div class="rank-note">点前三名、条形图或表格行，可查看单人详情。</div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b id="totalCount">0</b><span>上榜人数</span></div>
+        <div class="stat"><b id="topPower">0</b><span>最高战力（亿）</span></div>
+        <div class="stat"><b id="avgPower">0</b><span>平均战力（亿）</span></div>
+      </div>
+
+      <div class="feature-grid">
+        <section class="panel">
+          <div class="podium" id="top3"></div>
+        </section>
+        <section class="panel">
+          <div class="bars" id="bars"></div>
+        </section>
+        <aside class="panel detail-panel">
+          <h3>战力详情</h3>
+          <div id="detailCard"></div>
+        </aside>
+      </div>
+
+      <section class="rank-table">
+        <table>
+          <thead>
+            <tr>
+              <th>排名</th>
+              <th>昵称</th>
+              <th>位面</th>
+              <th>战力</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </section>
+    </section>
+
+    <section class="wrap" id="meaning">
+      <div class="section-title">
+        <div>
+          <h2>化凡三境</h2>
+          <p class="muted">榜是争，雪是静。人在风雪里看见名次，也看见自己的道心。</p>
+        </div>
+      </div>
+
+      <div class="realm-grid">
+        <article class="realm-card">
+          <h3>木雕</h3>
+          <p>一刀一痕，是凡人的日子。把锋芒藏进木纹里，才看得见真正的心。</p>
+        </article>
+        <article class="realm-card">
+          <h3>生死</h3>
+          <p>红是杀意，白是雪。生死之间，不过一念回头，一步向前。</p>
+        </article>
+        <article class="realm-card">
+          <h3>孤雪</h3>
+          <p>大雪落满天地，万声皆寂。真正的强者，先走过无人同行的长夜。</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>问剑战力榜 · 水墨化凡主题</footer>
+
+  <script>
+    const fallbackData = {
+      "updatedAt": "2026-05-20T04:00:11.970Z",
+      "items": [
+        {"name":"群星星","realm":"10008 浩然天下","power":17700},
+        {"name":"旬宴宴","realm":"10008 浩然天下","power":9988.59},
+        {"name":"风飒飒","realm":"10008 浩然天下","power":8732.71},
+        {"name":"景秋秋","realm":"10008 浩然天下","power":8590.6},
+        {"name":"泡芙芙","realm":"10008 浩然天下","power":8374.54},
+        {"name":"我不是肥羊羊","realm":"10008 浩然天下","power":8295.28},
+        {"name":"你可别傻呼呼","realm":"10008 浩然天下","power":8107.29},
+        {"name":"言梵太帝","realm":"10008 浩然天下","power":8038.27},
+        {"name":"白囡囡","realm":"10008 浩然天下","power":7969.34},
+        {"name":"风咻咻","realm":"10008 浩然天下","power":7961.61},
+        {"name":"西柚柚","realm":"10008 浩然天下","power":7941.68},
+        {"name":"刑天天","realm":"10008 浩然天下","power":7829.92},
+        {"name":"官大大","realm":"10008 浩然天下","power":7812.98},
+        {"name":"华胥","realm":"10907 道衍万象","power":2948.84},
+        {"name":"至尊宝","realm":"10912 仙酿初开","power":2524.67},
+        {"name":"龍門客斩","realm":"10914 元凤长歌","power":2409.12},
+        {"name":"戮默丶","realm":"10912 仙酿初开","power":2158.18},
+        {"name":"随机","realm":"10912 仙酿初开","power":1990.52},
+        {"name":"我独自修行","realm":"10914 元凤长歌","power":1978.71},
+        {"name":"龙神","realm":"10907 道衍万象","power":1898.46},
+        {"name":"花开富贵丶","realm":"10907 道衍万象","power":1893.78},
+        {"name":"墨道","realm":"10907 道衍万象","power":1857.94},
+        {"name":"香墨","realm":"10912 仙酿初开","power":1788.63},
+        {"name":"舜帝凌风","realm":"10912 仙酿初开","power":1752.86},
+        {"name":"青鸾","realm":"10907 道衍万象","power":1751.8},
+        {"name":"我将怜悯众生","realm":"10912 仙酿初开","power":1716.31},
+        {"name":"金天帝","realm":"10912 仙酿初开","power":1712.12},
+        {"name":"清风明月","realm":"10914 元凤长歌","power":1685.7},
+        {"name":"小二","realm":"10907 道衍万象","power":1682.86},
+        {"name":"魑魅魍魉魃魈","realm":"10912 仙酿初开","power":1671.36},
+        {"name":"北灵","realm":"10914 元凤长歌","power":1667.12},
+        {"name":"真昼","realm":"10914 元凤长歌","power":1661.77},
+        {"name":"道君","realm":"10914 元凤长歌","power":1658.41},
+        {"name":"杀意","realm":"10912 仙酿初开","power":1655.92},
+        {"name":"小小怪下士","realm":"10914 元凤长歌","power":1650.71},
+        {"name":"鸿云","realm":"10907 道衍万象","power":1650.16},
+        {"name":"无心下下签","realm":"10914 元凤长歌","power":1648.22},
+        {"name":"望山","realm":"10914 元凤长歌","power":1644.92},
+        {"name":"少年轻狂犹在","realm":"10912 仙酿初开","power":1641.66},
+        {"name":"荒丨大棚","realm":"10914 元凤长歌","power":1635.86},
+        {"name":"吴帅","realm":"10907 道衍万象","power":1629.12},
+        {"name":"古尘沙","realm":"10914 元凤长歌","power":1628.1},
+        {"name":"铜小丹","realm":"10907 道衍万象","power":1624.27},
+        {"name":"农村老吃家","realm":"10914 元凤长歌","power":1624.23},
+        {"name":"林星辰","realm":"10914 元凤长歌","power":1619.14},
+        {"name":"入目皆杀意","realm":"10912 仙酿初开","power":1593.87},
+        {"name":"墨染锋","realm":"10912 仙酿初开","power":1589.46},
+        {"name":"君卿","realm":"10907 道衍万象","power":1583.47},
+        {"name":"元始天尊","realm":"10912 仙酿初开","power":1583.46},
+        {"name":"卤蛋不如金丹","realm":"10907 道衍万象","power":1582.15},
+        {"name":"王权富贵丶","realm":"10907 道衍万象","power":1576.63},
+        {"name":"大鹅幸运星","realm":"10907 道衍万象","power":1575.78}
+      ]
+    };
+
+    let data = [];
+    let realms = ["全部"];
+    let currentRealm = "全部";
+    let keyword = "";
+    let selectedKey = "";
+
+    const filters = document.querySelector("#filters");
+    const top3 = document.querySelector("#top3");
+    const bars = document.querySelector("#bars");
+    const tableBody = document.querySelector("#tableBody");
+    const detailCard = document.querySelector("#detailCard");
+    const searchInput = document.querySelector("#searchInput");
+
+    function formatPower(value) {
+      return Number(value).toLocaleString("zh-CN", { maximumFractionDigits: 2, minimumFractionDigits: 2 }) + "亿";
+    }
+
+    function itemKey(item) {
+      return `${item.name}|${item.realm}|${item.power}`;
+    }
+
+    function list() {
+      const ranked = limitPerRealm(data, 20);
+      const base = currentRealm === "全部" ? ranked : ranked.filter(item => item.realm === currentRealm);
+      const word = keyword.trim().toLowerCase();
+      if (!word) return base;
+      return base.filter(item => `${item.name} ${item.realm}`.toLowerCase().includes(word));
+    }
+
+    function limitPerRealm(items, limit) {
+      const counts = new Map();
+      return items.filter(item => {
+        const count = counts.get(item.realm) || 0;
+        if (count >= limit) return false;
+        counts.set(item.realm, count + 1);
+        return true;
+      });
+    }
+
+    function renderButtons() {
+      filters.innerHTML = realms.map(realm => `<button class="${realm === currentRealm ? "active" : ""}" data-realm="${realm}">${realm}</button>`).join("");
+    }
+
+    function renderStats(items) {
+      if (!items.length) return;
+      const avg = items.reduce((sum, item) => sum + item.power, 0) / items.length;
+      document.querySelector("#totalCount").textContent = items.length;
+      document.querySelector("#topPower").textContent = Number(items[0].power).toLocaleString("zh-CN", { maximumFractionDigits: 0 });
+      document.querySelector("#avgPower").textContent = avg.toLocaleString("zh-CN", { maximumFractionDigits: 0 });
+    }
+
+    function renderTop3(items) {
+      top3.innerHTML = items.slice(0, 3).map((item, index) => `
+        <article class="podium-item ${itemKey(item) === selectedKey ? "selected" : ""}" data-key="${itemKey(item)}">
+          <div class="mark">${index + 1}</div>
+          <div>
+            <div class="player-name">${item.name}</div>
+            <div class="realm">${item.realm}</div>
+          </div>
+          <div class="power">${formatPower(item.power)}</div>
+        </article>
+      `).join("");
+    }
+
+    function renderBars(items) {
+      const max = items[0]?.power || 1;
+      bars.innerHTML = items.slice(0, 12).map(item => `
+        <div class="bar-row ${itemKey(item) === selectedKey ? "selected" : ""}" data-key="${itemKey(item)}">
+          <strong>${item.name}</strong>
+          <div class="track"><div class="fill" style="width:${(item.power / max * 100).toFixed(2)}%"></div></div>
+          <span class="power">${formatPower(item.power)}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderTable(items) {
+      tableBody.innerHTML = items.map((item, index) => `
+        <tr class="${itemKey(item) === selectedKey ? "selected" : ""}" data-key="${itemKey(item)}">
+          <td class="num">${index + 1}</td>
+          <td>${item.name}</td>
+          <td>${item.realm}</td>
+          <td class="table-power">${formatPower(item.power)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderDetail(item) {
+      if (!item) {
+        detailCard.innerHTML = `
+          <div class="detail-name">
+            <strong>未选择</strong>
+            <span>点榜单任意一行查看详情</span>
+          </div>
+        `;
+        return;
+      }
+      const allRank = data.findIndex(row => itemKey(row) === itemKey(item)) + 1;
+      const realmItems = data.filter(row => row.realm === item.realm);
+      const realmRank = realmItems.findIndex(row => itemKey(row) === itemKey(item)) + 1;
+      const topPower = data[0]?.power || item.power;
+      const gap = Math.max(0, topPower - item.power);
+      const percent = topPower ? item.power / topPower * 100 : 0;
+      detailCard.innerHTML = `
+        <div class="detail-name">
+          <strong>${item.name}</strong>
+          <span>${item.realm}</span>
+        </div>
+        <div class="detail-row"><span>全榜排名</span><b>${allRank}</b></div>
+        <div class="detail-row"><span>位面排名</span><b>${realmRank}</b></div>
+        <div class="detail-row"><span>当前战力</span><b>${formatPower(item.power)}</b></div>
+        <div class="detail-row"><span>距第一名</span><b>${formatPower(gap)}</b></div>
+        <div class="detail-row"><span>战力比例</span><b>${percent.toFixed(1)}%</b></div>
+      `;
+    }
+
+    function render() {
+      const items = list();
+      renderButtons();
+      renderStats(items);
+      renderTop3(items);
+      renderBars(items);
+      renderTable(items);
+      renderDetail(data.find(item => itemKey(item) === selectedKey));
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch("/api/rankings?t=" + Date.now());
+        if (!res.ok) throw new Error("local only");
+        const json = await res.json();
+        hydrate(json);
+      } catch {
+        hydrate(fallbackData);
+      }
+    }
+
+    function hydrate(json) {
+      data = [...json.items].sort((a, b) => b.power - a.power);
+      realms = ["全部", ...new Set(data.map(item => item.realm))];
+      if (!realms.includes(currentRealm)) currentRealm = "全部";
+      if (!selectedKey && data[0]) selectedKey = itemKey(data[0]);
+      if (json.updatedAt) {
+        document.querySelector("#updatedAt").textContent = "最近更新：" + new Date(json.updatedAt).toLocaleString("zh-CN");
+      }
+      render();
+    }
+
+    function chooseItem(key) {
+      const item = data.find(row => itemKey(row) === key);
+      if (!item) return;
+      selectedKey = key;
+      render();
+    }
+
+    filters.addEventListener("click", event => {
+      const btn = event.target.closest("button");
+      if (!btn) return;
+      currentRealm = btn.dataset.realm;
+      render();
+    });
+
+    top3.addEventListener("click", event => {
+      const row = event.target.closest("[data-key]");
+      if (row) chooseItem(row.dataset.key);
+    });
+
+    bars.addEventListener("click", event => {
+      const row = event.target.closest("[data-key]");
+      if (row) chooseItem(row.dataset.key);
+    });
+
+    tableBody.addEventListener("click", event => {
+      const row = event.target.closest("[data-key]");
+      if (row) chooseItem(row.dataset.key);
+    });
+
+    searchInput.addEventListener("input", event => {
+      keyword = event.target.value;
+      render();
+    });
+
+    document.querySelector("#clearSearch").addEventListener("click", () => {
+      keyword = "";
+      searchInput.value = "";
+      render();
+    });
+
+    loadData();
+    setInterval(loadData, 6 * 60 * 60 * 1000);
+
+    const canvas = document.querySelector("#mist");
+    const ctx = canvas.getContext("2d");
+    let mist = [];
+    let embers = [];
+    const pointer = { x: 0, y: 0, wind: 0 };
+
+    function resize() {
+      canvas.width = window.innerWidth * devicePixelRatio;
+      canvas.height = window.innerHeight * devicePixelRatio;
+      ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+      mist = Array.from({ length: Math.min(46, Math.floor(window.innerWidth / 26)) }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 180 + 90,
+        s: Math.random() * .18 + .05,
+        drift: Math.random() * .34 - .17,
+        a: Math.random() * .12 + .06
+      }));
+      embers = Array.from({ length: Math.min(28, Math.floor(window.innerWidth / 42)) }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 2.2 + .8,
+        s: Math.random() * .28 + .08,
+        drift: Math.random() * .22 - .11,
+        a: Math.random() * .42 + .16
+      }));
+    }
+
+    function drawAtmosphere() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      ctx.globalCompositeOperation = "screen";
+      for (const m of mist) {
+        const gradient = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.r);
+        gradient.addColorStop(0, `rgba(255,255,255,${m.a})`);
+        gradient.addColorStop(.48, `rgba(170,170,170,${m.a * .38})`);
+        gradient.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.ellipse(m.x, m.y, m.r * 1.8, m.r * .38, -0.18, 0, Math.PI * 2);
+        ctx.fill();
+        m.y -= m.s;
+        m.x += m.drift + pointer.wind * .42;
+        if (m.y < -m.r) {
+          m.y = window.innerHeight + m.r;
+          m.x = Math.random() * window.innerWidth;
+        }
+      }
+
+      for (const e of embers) {
+        const glow = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.r * 9);
+        glow.addColorStop(0, `rgba(210,35,24,${e.a})`);
+        glow.addColorStop(.3, `rgba(160,18,14,${e.a * .4})`);
+        glow.addColorStop(1, "rgba(160,18,14,0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r * 9, 0, Math.PI * 2);
+        ctx.fill();
+        e.y -= e.s;
+        e.x += e.drift + pointer.wind * .18;
+        if (e.y < -24) {
+          e.y = window.innerHeight + 24;
+          e.x = Math.random() * window.innerWidth;
+        }
+      }
+      ctx.globalCompositeOperation = "source-over";
+      requestAnimationFrame(drawAtmosphere);
+    }
+
+    window.addEventListener("resize", resize);
+    function setPointer(x, y) {
+      const dx = x - window.innerWidth / 2;
+      const dy = y - window.innerHeight / 2;
+      pointer.x = dx;
+      pointer.y = dy;
+      pointer.wind = Math.max(-.42, Math.min(.42, dx / window.innerWidth));
+      document.documentElement.style.setProperty("--mx", `${dx}px`);
+      document.documentElement.style.setProperty("--my", `${dy}px`);
+    }
+
+    window.addEventListener("pointermove", event => setPointer(event.clientX, event.clientY), { passive: true });
+    window.addEventListener("touchmove", event => {
+      const touch = event.touches[0];
+      if (touch) setPointer(touch.clientX, touch.clientY);
+    }, { passive: true });
+    resize();
+    drawAtmosphere();
+  </script>
+</body>
+</html>

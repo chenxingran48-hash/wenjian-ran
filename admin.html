@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>问剑战力榜后台</title>
+  <style>
+    :root {
+      --paper: #f3f0e8;
+      --ash: #b6b2aa;
+      --line: rgba(255,255,255,.16);
+      --blood: #a91f24;
+      --blue: #7da7b8;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Noto Serif SC", "Songti SC", SimSun, serif;
+      color: var(--paper);
+      background:
+        linear-gradient(90deg, rgba(0,0,0,.68), rgba(0,0,0,.24) 48%, rgba(0,0,0,.76)),
+        linear-gradient(180deg, rgba(0,0,0,.26), rgba(0,0,0,.72)),
+        url("assets/taishan-ink-bg.png") center 18% / cover fixed no-repeat,
+        #080909;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 20% 12%, rgba(255,255,255,.08), transparent 26%),
+        radial-gradient(circle at 76% 30%, rgba(169,31,36,.12), transparent 30%),
+        linear-gradient(120deg, rgba(4,5,5,.54), rgba(21,23,22,.34), rgba(5,6,6,.64));
+    }
+
+    main {
+      position: relative;
+      width: min(1100px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 42px 0 48px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(34px, 6vw, 58px);
+      font-weight: 500;
+      letter-spacing: .12em;
+      color: var(--paper);
+      text-shadow: 0 18px 42px rgba(0,0,0,.42);
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: .1em;
+    }
+
+    p { color: var(--ash); line-height: 1.8; }
+    .box {
+      margin-top: 16px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 2px;
+      background:
+        linear-gradient(140deg, rgba(255,255,255,.075), rgba(255,255,255,.025)),
+        rgba(8,9,9,.62);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 28px 80px rgba(0,0,0,.28);
+    }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    button, input::file-selector-button {
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 2px;
+      padding: 10px 16px;
+      color: var(--paper);
+      background: rgba(169,31,36,.72);
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+    button:hover, input::file-selector-button:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255,255,255,.44);
+      background: rgba(169,31,36,.86);
+    }
+    button.secondary { background: rgba(255,255,255,.06); color: var(--paper); border: 1px solid rgba(255,255,255,.22); }
+    input { color: var(--paper); }
+    table { width: 100%; margin-top: 12px; border-collapse: collapse; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid rgba(255,255,255,.1); text-align: left; }
+    th { color: rgba(243,240,232,.74); background: rgba(255,255,255,.045); letter-spacing: .12em; font-weight: 400; }
+    tbody tr:hover {
+      background:
+        radial-gradient(ellipse at 22% 50%, rgba(255,255,255,.14), transparent 34%),
+        rgba(255,255,255,.055);
+    }
+    .msg { min-height: 24px; margin-top: 10px; color: var(--blue); }
+    .danger { color: #ffad9d; }
+    .hint { margin-top: 8px; font-size: 14px; }
+
+    .links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .links a {
+      color: var(--paper);
+      text-decoration: none;
+      border: 1px solid rgba(255,255,255,.22);
+      padding: 9px 14px;
+      background: rgba(255,255,255,.055);
+    }
+
+    .logout {
+      border: 1px solid rgba(255,255,255,.22);
+      background: rgba(255,255,255,.055);
+      font-weight: 400;
+    }
+
+    @media (max-width: 720px) {
+      main { padding-top: 28px; }
+      .box { padding: 16px; }
+      th:nth-child(3), td:nth-child(3) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>问剑战力榜后台</h1>
+    <p>上传 Excel 文件，主榜会直接按表格内容更新，不再识别截图。</p>
+    <div class="links">
+      <a href="/" target="_blank">打开主榜</a>
+      <a href="/rank-preview.html" target="_blank">打开预览页</a>
+      <form method="post" action="/admin-logout">
+        <button class="logout" type="submit">退出后台</button>
+      </form>
+    </div>
+
+    <section class="box">
+      <h2>上传 Excel 更新主榜</h2>
+      <p class="hint">Excel 里建议有这些列：昵称、位面、换算战力(亿)。如果没有“换算战力(亿)”，也可以用“战力”列。</p>
+      <div class="row">
+        <input id="excelFile" type="file" accept=".xlsx,.xls">
+        <button id="uploadBtn">上传并更新主榜</button>
+        <button id="loadBtn" class="secondary">查看当前榜单</button>
+      </div>
+      <div class="msg" id="msg"></div>
+    </section>
+
+    <section class="box">
+      <h2>当前榜单预览</h2>
+      <table>
+        <thead>
+          <tr><th>排名</th><th>昵称</th><th>位面</th><th>战力</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    $("uploadBtn").addEventListener("click", async () => {
+      const file = $("excelFile").files[0];
+      if (!file) return show("请先选择 Excel 文件。", true);
+
+      const form = new FormData();
+      form.append("file", file);
+      show("正在上传并更新...");
+
+      try {
+        const res = await fetch("/api/upload-excel", { method: "POST", body: form });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "上传失败");
+        show(`更新成功：共 ${data.count} 条。主榜刷新后就能看到新数据。`);
+        renderRows(data.items || []);
+      } catch (err) {
+        if (err.message.includes("请先登录")) {
+          location.href = "/admin-login";
+          return;
+        }
+        show(`更新失败：${err.message}`, true);
+      }
+    });
+
+    $("loadBtn").addEventListener("click", loadCurrent);
+
+    async function loadCurrent() {
+      const res = await fetch("/api/rankings?t=" + Date.now());
+      const data = await res.json();
+      renderRows(data.items || []);
+      show(`当前榜单共 ${data.items.length} 条。`);
+    }
+
+    function renderRows(items) {
+      const sorted = [...items].sort((a, b) => b.power - a.power);
+      $("rows").innerHTML = sorted.map((item, index) => `
+        <tr>
+          <td>${index + 1}</td>
+          <td>${item.name}</td>
+          <td>${item.realm}</td>
+          <td>${Number(item.power).toFixed(2)}亿</td>
+        </tr>
+      `).join("");
+    }
+
+    function show(text, danger = false) {
+      $("msg").textContent = text;
+      $("msg").className = danger ? "msg danger" : "msg";
+    }
+
+    loadCurrent();
+  </script>
+</body>
+</html>
