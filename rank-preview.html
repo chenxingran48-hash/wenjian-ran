@@ -282,6 +282,67 @@
       margin-bottom: 22px;
     }
 
+    .board-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .board-tab {
+      position: relative;
+      overflow: hidden;
+      min-height: 58px;
+      border-color: rgba(255,255,255,.2);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.07), rgba(255,255,255,.025)),
+        rgba(8,9,9,.54);
+      box-shadow: inset 0 0 20px rgba(255,255,255,.035), 0 16px 38px rgba(0,0,0,.22);
+      letter-spacing: .18em;
+      font-size: 18px;
+    }
+
+    .board-tab::after {
+      content: none;
+    }
+
+    .board-tab.active {
+      border-color: rgba(184,205,210,.58);
+      color: #ecfbff;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(184,205,210,.12), transparent 62%),
+        linear-gradient(135deg, rgba(169,31,36,.16), rgba(255,255,255,.04)),
+        rgba(8,9,9,.66);
+      box-shadow: 0 0 18px rgba(184,205,210,.12), inset 0 0 18px rgba(255,255,255,.05);
+    }
+
+    .story-panel {
+      margin: 0 0 18px;
+      padding: 18px 20px;
+      border: 1px solid rgba(184,205,210,.22);
+      background:
+        linear-gradient(135deg, rgba(255,255,255,.055), rgba(255,255,255,.018)),
+        rgba(8,9,9,.5);
+      box-shadow: 0 18px 46px rgba(0,0,0,.22), inset 0 0 22px rgba(184,205,210,.045);
+      color: rgba(243,240,232,.78);
+      line-height: 1.9;
+      letter-spacing: .04em;
+    }
+
+    .story-panel p {
+      margin: 0 0 8px;
+    }
+
+    .story-panel p:last-child {
+      margin-bottom: 0;
+      color: #ecfbff;
+    }
+
+    .story-panel b {
+      color: #fff7db;
+      font-weight: 500;
+    }
+
     .rank-tools {
       display: grid;
       grid-template-columns: minmax(220px, 420px) 1fr;
@@ -357,12 +418,38 @@
     }
 
     .stat, .panel, .realm-card, .rank-table {
+      position: relative;
+      overflow: hidden;
       border: 1px solid var(--line);
       background:
         linear-gradient(140deg, rgba(255,255,255,.07), rgba(255,255,255,.025)),
         rgba(8,9,9,.58);
       backdrop-filter: blur(12px);
       box-shadow: 0 28px 80px rgba(0,0,0,.28);
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      border: 1px solid rgba(211,170,88,.2);
+      background:
+        linear-gradient(90deg, rgba(211,170,88,.18), transparent 18% 82%, rgba(211,170,88,.18)),
+        repeating-linear-gradient(135deg, rgba(255,255,255,.035) 0 1px, transparent 1px 12px);
+      opacity: .52;
+    }
+
+    .panel::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      z-index: 0;
+      pointer-events: none;
+      background: linear-gradient(110deg, transparent 0 18%, rgba(255,221,139,.22) 35%, transparent 52% 100%);
+      transform: translateX(-120%);
+      display: none;
     }
 
     .stat {
@@ -386,37 +473,92 @@
     }
 
     .feature-grid {
-      display: grid;
-      grid-template-columns: .86fr 1.06fr .82fr;
-      gap: 18px;
+      display: flex;
+      justify-content: center;
       align-items: start;
+      margin-top: 14px;
+    }
+
+    .top-panel {
+      width: min(900px, 100%);
+      border: 0;
+      background: transparent;
+      backdrop-filter: none;
+      box-shadow: none;
+    }
+
+    .top-panel::before,
+    .top-panel::after {
+      content: none;
+    }
+
+    .rank-side-panel {
+      display: none;
     }
 
     .podium {
+      position: relative;
+      z-index: 1;
       display: grid;
-      gap: 12px;
-      padding: 16px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(28px, 6vw, 78px);
+      padding: 52px 34px 28px;
+      align-items: end;
     }
 
     .podium-item {
+      position: relative;
+      overflow: hidden;
       display: grid;
-      grid-template-columns: 54px 1fr auto;
-      gap: 14px;
-      align-items: center;
-      padding: 16px;
-      border-bottom: 1px solid rgba(255,255,255,.12);
+      justify-items: center;
+      gap: 10px;
+      min-height: 218px;
+      padding: 18px 12px;
+      border: 0;
+      text-align: center;
       transition: background .18s ease, transform .18s ease;
       cursor: pointer;
     }
 
-    .podium-item:hover {
-      background:
-        radial-gradient(ellipse at 16% 50%, rgba(255,255,255,.14), transparent 38%),
-        rgba(255,255,255,.045);
-      transform: translateX(4px);
+    .podium-item.rank-gold {
+      grid-column: 2;
+      grid-row: 1;
+      transform: translateY(-44px) scale(1.08);
+      z-index: 2;
     }
 
-    .podium-item.selected,
+    .podium-item.rank-silver {
+      grid-column: 1;
+      grid-row: 1;
+      transform: translateY(34px);
+    }
+
+    .podium-item.rank-bronze {
+      grid-column: 3;
+      grid-row: 1;
+      transform: translateY(34px);
+    }
+
+    .podium-item::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 0 35%, rgba(255,255,255,.18) 48%, transparent 62% 100%);
+      transform: translateX(-120%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .podium-item:hover {
+      filter: brightness(1.08);
+    }
+
+    .podium-item.selected {
+      background: transparent;
+      outline: 0;
+      filter: brightness(1.16);
+    }
+
     .bar-row.selected,
     tbody tr.selected {
       background:
@@ -426,22 +568,100 @@
       outline-offset: -1px;
     }
 
-    .podium-item:last-child { border-bottom: 0; }
-    .mark {
-      width: 48px;
-      height: 48px;
+    .podium-item.rank-gold {
+      background: transparent;
+    }
+
+    .podium-item.rank-silver {
+      background: transparent;
+    }
+
+    .podium-item.rank-bronze {
+      background: transparent;
+    }
+
+    .podium-item.rank-gold::after,
+    .podium-item.rank-silver::after,
+    .podium-item.rank-bronze::after {
+      content: none;
+    }
+
+    @keyframes prizeSweep {
+      0%, 34% { transform: translateX(-120%); }
+      70%, 100% { transform: translateX(120%); }
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      margin-top: 7px;
+      padding: 4px 11px;
+      border: 1px solid rgba(222,239,244,.5);
+      color: #f4fdff;
+      background:
+        linear-gradient(90deg, rgba(8,9,9,.28), rgba(184,205,210,.12), rgba(8,9,9,.28));
+      box-shadow: 0 0 16px rgba(184,205,210,.16), inset 0 0 10px rgba(255,255,255,.06);
+      text-shadow: 0 0 10px rgba(236,251,255,.42);
+      font-size: 14px;
+      letter-spacing: .14em;
+    }
+
+    .prize-frame {
+      position: relative;
+      width: 126px;
+      height: 126px;
       display: grid;
       place-items: center;
       border-radius: 50%;
-      border: 1px solid rgba(255,255,255,.24);
+      background:
+        radial-gradient(circle, rgba(8,9,9,.72) 0 48%, transparent 49%),
+        conic-gradient(from 18deg, rgba(255,255,255,.1), currentColor, rgba(255,255,255,.16), currentColor, rgba(255,255,255,.1));
+      color: rgba(255,211,98,.92);
+      box-shadow: 0 0 28px rgba(255,211,98,.2);
+    }
+
+    .prize-frame::before,
+    .prize-frame::after {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 1px solid currentColor;
+      opacity: .78;
+      transform: rotate(45deg);
+    }
+
+    .prize-frame::after {
+      inset: 22px;
+      opacity: .42;
+      transform: rotate(0deg);
+    }
+
+    .rank-silver .prize-frame {
+      color: rgba(221,237,244,.9);
+      box-shadow: 0 0 26px rgba(181,224,242,.17);
+    }
+
+    .rank-bronze .prize-frame {
+      color: rgba(206,122,66,.9);
+      box-shadow: 0 0 26px rgba(206,122,66,.17);
+    }
+
+    .mark {
+      position: relative;
+      z-index: 1;
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1px solid currentColor;
       color: var(--paper);
-      background: rgba(255,255,255,.06);
-      font-size: 22px;
+      background: rgba(8,9,9,.72);
+      font-size: 24px;
+      box-shadow: inset 0 0 14px rgba(255,255,255,.08);
     }
     .podium-item:first-child .mark {
-      border-color: rgba(169,31,36,.72);
       color: #fff;
-      background: rgba(169,31,36,.72);
+      background: rgba(120,76,12,.82);
     }
     .player-name {
       font-size: 22px;
@@ -451,11 +671,18 @@
     .realm { color: var(--ash); font-size: 13px; margin-top: 5px; }
     .power { color: #f3f0e8; font-size: 20px; white-space: nowrap; }
 
+    .podium-item .power {
+      font-size: 18px;
+    }
+
     .bars {
+      position: relative;
+      z-index: 1;
       padding: 18px;
     }
 
     .bar-row {
+      position: relative;
       display: grid;
       grid-template-columns: 100px 1fr 92px;
       gap: 12px;
@@ -492,7 +719,46 @@
       margin-top: 18px;
     }
 
+    .rank-table::before,
+    .rank-table::after {
+      content: "";
+      position: absolute;
+      top: 14px;
+      bottom: 14px;
+      width: 2px;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, transparent, rgba(184,205,210,.75), rgba(169,31,36,.62), rgba(184,205,210,.62), transparent);
+      box-shadow:
+        0 0 14px rgba(184,205,210,.22),
+        0 0 24px rgba(169,31,36,.18);
+      animation: sideLineBreath 4.8s ease-in-out infinite;
+    }
+
+    .rank-table::before {
+      left: 0;
+    }
+
+    .rank-table::after {
+      right: 0;
+      animation-delay: 1.2s;
+    }
+
+    @keyframes sideLineBreath {
+      0%, 100% {
+        opacity: .36;
+        filter: brightness(.88);
+      }
+      50% {
+        opacity: .88;
+        filter: brightness(1.22);
+      }
+    }
+
     table {
+      position: relative;
+      z-index: 1;
       width: 100%;
       border-collapse: collapse;
     }
@@ -527,6 +793,11 @@
     .detail-panel {
       min-height: 100%;
       padding: 18px;
+    }
+
+    .detail-panel > * {
+      position: relative;
+      z-index: 1;
     }
 
     .detail-panel h3 {
@@ -616,21 +887,49 @@
     }
 
     @media (max-width: 860px) {
-      .hero { padding: 36px 20px; }
+      .hero { padding: 36px 16px; }
       .scroll-mark { display: none; }
       .section-title, .feature-grid { display: block; }
       .rank-tools { grid-template-columns: 1fr; }
-      .stats, .realm-grid { grid-template-columns: 1fr; }
+      .board-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .board-tab { min-height: 46px; padding: 6px 8px; font-size: 14px; letter-spacing: .08em; }
+      .story-panel { padding: 12px 10px; font-size: 12px; line-height: 1.75; letter-spacing: 0; }
+      .story-panel p { margin-bottom: 6px; }
+      .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+      .stat { min-height: 78px; padding: 10px 8px; }
+      .stat b { font-size: clamp(20px, 7vw, 30px); }
+      .stat span { font-size: 10px; letter-spacing: .06em; }
+      .realm-grid { grid-template-columns: 1fr; }
       .panel { margin-top: 16px; }
       .bar-row { grid-template-columns: 86px 1fr; }
       .bar-row .power { grid-column: 2; }
       th:nth-child(3), td:nth-child(3) { display: none; }
-      th, td { padding: 12px 10px; }
-      .podium-item {
-        grid-template-columns: 42px 1fr;
+      th, td { padding: 11px 8px; }
+      .wrap { width: min(1180px, calc(100% - 12px)); padding: 54px 0; }
+      .top-panel { width: 100%; }
+      .podium {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        padding: 34px 2px 24px;
       }
+      .podium-item {
+        min-height: 168px;
+        padding: 10px 3px;
+        gap: 6px;
+      }
+      .podium-item.rank-gold { transform: translateY(-24px) scale(1.04); }
+      .podium-item.rank-silver,
+      .podium-item.rank-bronze { transform: translateY(22px); }
+      .prize-frame { width: 78px; height: 78px; }
+      .prize-frame::before { inset: 8px; }
+      .prize-frame::after { inset: 15px; }
+      .mark { width: 36px; height: 36px; font-size: 18px; }
+      .player-name { font-size: 14px; line-height: 1.35; }
+      .realm { font-size: 10px; }
+      .rank-badge { padding: 2px 5px; font-size: 11px; letter-spacing: .04em; }
       .podium-item .power {
-        grid-column: 2;
+        grid-column: auto;
+        font-size: 12px;
       }
     }
   </style>
@@ -642,15 +941,15 @@
   <section class="hero">
     <div class="hero-inner">
       <div class="seal">凡</div>
-      <p class="eyebrow">大雪化凡 · 生死轮回 · 问剑战力</p>
-      <h1>一场雪，落尽人间</h1>
-      <p class="quote">“我之一生，不问天，不问地，只问本心。若天要亡我，我便逆了这天。”</p>
+      <p class="eyebrow">三十七界域 · 域外天魔 · 诸天战帖</p>
+      <h1>诸界执剑，共御天魔</h1>
+      <p class="quote">“天魔压境，诸界同锋。榜上有名者，皆执一剑，守一界生灵。”</p>
       <div class="hero-actions">
         <a class="btn primary" href="#rank">观战力榜</a>
-        <a class="btn" href="#meaning">入化凡境</a>
+        <a class="btn" href="#meaning">读界域战帖</a>
       </div>
     </div>
-    <div class="scroll-mark">向下见榜</div>
+    <div class="scroll-mark">向下观战帖</div>
   </section>
 
   <main>
@@ -661,11 +960,23 @@
           <div class="notice-panel">
             <div class="notice-line"><b>1.</b><span>本网址制作人仙酿初开位面：奶桃味</span></div>
             <div class="notice-line"><b>2.</b><span>因数据有限，每个位面只取前20名</span></div>
-            <div class="notice-line"><b>3.</b><span>每次诸天大会开始时都会更新一次，平时周三更新一次。</span></div>
+            <div class="notice-line"><b>3.</b><span>诸天神魔榜前三名根据每次诸天大会结束后的排名来定，其余排名每周三更新。</span></div>
           </div>
           <p class="notice-sub">后台上传 Excel 后更新。<span id="updatedAt"></span></p>
         </div>
       </div>
+
+      <div class="board-tabs" id="boardTabs">
+        <button class="board-tab active" type="button" data-board="tianjiao">诸天神魔榜</button>
+        <button class="board-tab" type="button" data-board="qianlong">道子榜</button>
+      </div>
+
+      <section class="story-panel" aria-label="榜单故事">
+        <p>三十七界域之外，域外天魔叩关而来，魔潮压境，诸天震动。为聚天下战力，各大位面共立此榜，以榜定名，以名聚势。</p>
+        <p>位列前五十者，入 <b>诸天神魔榜</b>。前三人承诸天气运，分别封为 <b>万界圣子</b>、<b>诸天亚圣</b>、<b>天骄准圣</b>，为三十七界域抗魔锋芒。</p>
+        <p>五十名之后，入 <b>道子榜</b>。此榜不看一时高低，只看道心未尽、来日可期。前三人封为 <b>混元道子</b>、<b>无极道子</b>、<b>乾坤道子</b>，为后起之秀，承来日守界之锋。</p>
+        <p>此榜不是虚名，而是战帖。榜上有名者，皆为三十七界域执剑之人。</p>
+      </section>
 
       <div class="filters" id="filters"></div>
 
@@ -684,13 +995,13 @@
       </div>
 
       <div class="feature-grid">
-        <section class="panel">
+        <section class="panel top-panel">
           <div class="podium" id="top3"></div>
         </section>
-        <section class="panel">
+        <section class="panel rank-side-panel">
           <div class="bars" id="bars"></div>
         </section>
-        <aside class="panel detail-panel">
+        <aside class="panel detail-panel rank-side-panel">
           <h3>战力详情</h3>
           <div id="detailCard"></div>
         </aside>
@@ -714,23 +1025,23 @@
     <section class="wrap" id="meaning">
       <div class="section-title">
         <div>
-          <h2>化凡三境</h2>
-          <p class="muted">榜是争，雪是静。人在风雪里看见名次，也看见自己的道心。</p>
+          <h2>界域战帖</h2>
+          <p class="muted">此榜起于天魔压境之时，三十七界域共立战帖，以战力定名，以封号聚势。</p>
         </div>
       </div>
 
       <div class="realm-grid">
         <article class="realm-card">
-          <h3>木雕</h3>
-          <p>一刀一痕，是凡人的日子。把锋芒藏进木纹里，才看得见真正的心。</p>
+          <h3>天魔叩关</h3>
+          <p>三十七界域之外，魔潮压境，诸天震动。此榜由此而生，为聚诸界执剑之人。</p>
         </article>
         <article class="realm-card">
-          <h3>生死</h3>
-          <p>红是杀意，白是雪。生死之间，不过一念回头，一步向前。</p>
+          <h3>诸界立榜</h3>
+          <p>前五十名入诸天神魔榜，承万界圣子、诸天亚圣、天骄准圣之名，立于抗魔锋前。</p>
         </article>
         <article class="realm-card">
-          <h3>孤雪</h3>
-          <p>大雪落满天地，万声皆寂。真正的强者，先走过无人同行的长夜。</p>
+          <h3>道子继锋</h3>
+          <p>五十名之后入道子榜，混元、无极、乾坤三大道子，皆为来日守界之锋。</p>
         </article>
       </div>
     </section>
@@ -800,9 +1111,11 @@
     let data = [];
     let realms = ["全部"];
     let currentRealm = "全部";
+    let currentBoard = "tianjiao";
     let keyword = "";
     let selectedKey = "";
 
+    const boardTabs = document.querySelector("#boardTabs");
     const filters = document.querySelector("#filters");
     const top3 = document.querySelector("#top3");
     const bars = document.querySelector("#bars");
@@ -818,8 +1131,46 @@
       return `${item.name}|${item.realm}|${item.power}`;
     }
 
+    function boardRank(item) {
+      if (currentRealm !== "全部") {
+        return list().findIndex(row => itemKey(row) === itemKey(item)) + 1;
+      }
+      return listBase().findIndex(row => itemKey(row) === itemKey(item)) + 1;
+    }
+
+    function realmRank(item) {
+      return data.filter(row => row.realm === item.realm).findIndex(row => itemKey(row) === itemKey(item)) + 1;
+    }
+
+    function boardLabel(index) {
+      if (currentRealm !== "全部") {
+        return ["界守", "执律使", "巡界卫"][index] || "";
+      }
+      const titles = currentBoard === "tianjiao"
+        ? ["万界圣子", "诸天亚圣", "天骄准圣"]
+        : ["混元道子", "无极道子", "乾坤道子"];
+      return titles[index] || "";
+    }
+
+    function tableItems(items) {
+      return items.slice(3);
+    }
+
+    function prizeClass(index) {
+      return ["rank-gold", "rank-silver", "rank-bronze"][index] || "";
+    }
+
+    function listBase() {
+      return limitPerRealm(data, 20);
+    }
+
+    function boardItems() {
+      const ranked = listBase();
+      return currentBoard === "tianjiao" ? ranked.slice(0, 50) : ranked.slice(50);
+    }
+
     function list() {
-      const ranked = limitPerRealm(data, 20);
+      const ranked = boardItems();
       const base = currentRealm === "全部" ? ranked : ranked.filter(item => item.realm === currentRealm);
       const word = keyword.trim().toLowerCase();
       if (!word) return base;
@@ -840,8 +1191,19 @@
       filters.innerHTML = realms.map(realm => `<button class="${realm === currentRealm ? "active" : ""}" data-realm="${realm}">${realm}</button>`).join("");
     }
 
+    function renderBoardTabs() {
+      boardTabs.querySelectorAll("button").forEach(button => {
+        button.classList.toggle("active", button.dataset.board === currentBoard);
+      });
+    }
+
     function renderStats(items) {
-      if (!items.length) return;
+      if (!items.length) {
+        document.querySelector("#totalCount").textContent = "0";
+        document.querySelector("#topPower").textContent = "0";
+        document.querySelector("#avgPower").textContent = "0";
+        return;
+      }
       const avg = items.reduce((sum, item) => sum + item.power, 0) / items.length;
       document.querySelector("#totalCount").textContent = items.length;
       document.querySelector("#topPower").textContent = Number(items[0].power).toLocaleString("zh-CN", { maximumFractionDigits: 0 });
@@ -850,11 +1212,12 @@
 
     function renderTop3(items) {
       top3.innerHTML = items.slice(0, 3).map((item, index) => `
-        <article class="podium-item ${itemKey(item) === selectedKey ? "selected" : ""}" data-key="${itemKey(item)}">
-          <div class="mark">${index + 1}</div>
+        <article class="podium-item ${prizeClass(index)} ${itemKey(item) === selectedKey ? "selected" : ""}" data-key="${itemKey(item)}">
+          <div class="prize-frame"><div class="mark">${index + 1}</div></div>
           <div>
             <div class="player-name">${item.name}</div>
             <div class="realm">${item.realm}</div>
+            <div class="rank-badge">${boardLabel(index)}</div>
           </div>
           <div class="power">${formatPower(item.power)}</div>
         </article>
@@ -873,9 +1236,9 @@
     }
 
     function renderTable(items) {
-      tableBody.innerHTML = items.map((item, index) => `
+      tableBody.innerHTML = tableItems(items).map(item => `
         <tr class="${itemKey(item) === selectedKey ? "selected" : ""}" data-key="${itemKey(item)}">
-          <td class="num">${index + 1}</td>
+          <td class="num">${boardRank(item)}</td>
           <td>${item.name}</td>
           <td>${item.realm}</td>
           <td class="table-power">${formatPower(item.power)}</td>
@@ -894,18 +1257,19 @@
         return;
       }
       const allRank = data.findIndex(row => itemKey(row) === itemKey(item)) + 1;
-      const realmItems = data.filter(row => row.realm === item.realm);
-      const realmRank = realmItems.findIndex(row => itemKey(row) === itemKey(item)) + 1;
       const topPower = data[0]?.power || item.power;
       const gap = Math.max(0, topPower - item.power);
       const percent = topPower ? item.power / topPower * 100 : 0;
+      const currentRank = boardRank(item);
+      const qianlongRank = currentRank > 50 ? currentRank - 50 : 0;
       detailCard.innerHTML = `
         <div class="detail-name">
           <strong>${item.name}</strong>
           <span>${item.realm}</span>
         </div>
         <div class="detail-row"><span>全榜排名</span><b>${allRank}</b></div>
-        <div class="detail-row"><span>位面排名</span><b>${realmRank}</b></div>
+        ${qianlongRank ? `<div class="detail-row"><span>潜龙榜排名</span><b>${qianlongRank}</b></div>` : ""}
+        <div class="detail-row"><span>位面排名</span><b>${realmRank(item)}</b></div>
         <div class="detail-row"><span>当前战力</span><b>${formatPower(item.power)}</b></div>
         <div class="detail-row"><span>距第一名</span><b>${formatPower(gap)}</b></div>
         <div class="detail-row"><span>战力比例</span><b>${percent.toFixed(1)}%</b></div>
@@ -914,6 +1278,7 @@
 
     function render() {
       const items = list();
+      renderBoardTabs();
       renderButtons();
       renderStats(items);
       renderTop3(items);
@@ -937,7 +1302,8 @@
       data = [...json.items].sort((a, b) => b.power - a.power);
       realms = ["全部", ...new Set(data.map(item => item.realm))];
       if (!realms.includes(currentRealm)) currentRealm = "全部";
-      if (!selectedKey && data[0]) selectedKey = itemKey(data[0]);
+      const items = list();
+      if (!items.some(item => itemKey(item) === selectedKey)) selectedKey = items[0] ? itemKey(items[0]) : "";
       if (json.updatedAt) {
         document.querySelector("#updatedAt").textContent = "最近更新：" + new Date(json.updatedAt).toLocaleString("zh-CN");
       }
@@ -951,10 +1317,21 @@
       render();
     }
 
+    boardTabs.addEventListener("click", event => {
+      const btn = event.target.closest("button");
+      if (!btn) return;
+      currentBoard = btn.dataset.board;
+      const items = list();
+      selectedKey = items[0] ? itemKey(items[0]) : "";
+      render();
+    });
+
     filters.addEventListener("click", event => {
       const btn = event.target.closest("button");
       if (!btn) return;
       currentRealm = btn.dataset.realm;
+      const items = list();
+      selectedKey = items[0] ? itemKey(items[0]) : "";
       render();
     });
 
